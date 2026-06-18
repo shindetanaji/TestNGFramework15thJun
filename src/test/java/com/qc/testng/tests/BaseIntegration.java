@@ -9,7 +9,9 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.DataProvider;
 
@@ -17,25 +19,26 @@ import com.qc.testng.utils.TestUtil;
 
 public class BaseIntegration {
 
-	WebDriver driver;
-	WebElement email, pass, signin, logout;
+	private static ThreadLocal<WebDriver> driver = new ThreadLocal<WebDriver>();
+	WebElement logPageLink, email, pass, signin, logout;
+	WebElement regPageLink, rName, rMobile, rEmail, rPass, rSubmit;
 	Properties prop;
 	TestUtil test = new TestUtil();
-	String tName;
+	String tName, expResult, actResult;
 	
-	@BeforeSuite
+	@BeforeClass
 	public void doSetup() throws IOException {
 		prop = test.readProp();
 		if(prop.getProperty("browser").equals("chrome")) {
-			driver = new ChromeDriver();
+			driver.set(new ChromeDriver());
 		}else if(prop.getProperty("browser").equals("edge")) {
-			driver = new EdgeDriver();
+			driver.set(new EdgeDriver());;
 		}else {
-			driver = new FirefoxDriver();
+			driver.set(new FirefoxDriver());
 		}
-		driver.manage().window().maximize();
-		driver.get(prop.getProperty("siteUrl"));
-		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+		driver.get().manage().window().maximize();
+		driver.get().get(prop.getProperty("siteUrl"));
+		driver.get().manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
 	}
 	
 	@DataProvider
@@ -43,8 +46,20 @@ public class BaseIntegration {
 		return test.readExcelData("Sheet1");
 	}
 	
-	@AfterSuite
+	@DataProvider
+	public Object[][] registerData() throws IOException{
+		return test.readExcelData("Sheet2");
+	}
+	
+	@AfterClass
 	public void tearDown() {
-		driver.close();
+		if (getActiveDriver() != null) {
+	        getActiveDriver().quit();
+	        driver.remove();
+	    }
+	}
+	
+	public static WebDriver getActiveDriver() {
+		return driver.get();
 	}
 }

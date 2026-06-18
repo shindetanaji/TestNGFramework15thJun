@@ -13,11 +13,15 @@ public class LoginTest extends BaseIntegration {
 
 	@BeforeMethod
 	public void locateElement() {
-		email = driver.findElement(By.xpath(Locators.emailLoc));
+		if(getActiveDriver().getTitle().equals(Constants.expRegTitle)) {
+			logPageLink = getActiveDriver().findElement(By.linkText("I already have a membership"));
+			logPageLink.click();
+		}
+		email = getActiveDriver().findElement(By.xpath(Locators.emailLoc));
 		email.clear();
-		pass = driver.findElement(By.xpath(Locators.passLoc));
+		pass = getActiveDriver().findElement(By.xpath(Locators.passLoc));
 		pass.clear();
-		signin = driver.findElement(By.xpath(Locators.signinLoc));
+		signin = getActiveDriver().findElement(By.xpath(Locators.signinLoc));
 	}
 
 	@Test(dataProvider = "loginData")
@@ -30,7 +34,7 @@ public class LoginTest extends BaseIntegration {
 
 	@AfterMethod
 	public void doAssert() throws InterruptedException {
-		String actResult = driver.getTitle();
+		String actResult = getActiveDriver().getTitle();
 		if (tName.equals("Both are valid")) {
 			Assert.assertEquals(actResult, Constants.expDashTitle);
 			doLogout();
@@ -41,7 +45,7 @@ public class LoginTest extends BaseIntegration {
 	}
 
 	public void doLogout() {
-		logout = driver.findElement(By.id("hlogout"));
+		logout = getActiveDriver().findElement(By.id("hlogout"));
 		logout.click();
 	}
 }
